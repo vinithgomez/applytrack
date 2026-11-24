@@ -74,6 +74,8 @@ NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 # Phase 2
 AI_API_KEY=
+# Playwright test users (dev only)
+E2E_EMAIL_BASE=
 ```
 
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY` holds the new **publishable key** (`sb_publishable_…`); the legacy anon key also works.
@@ -210,7 +212,7 @@ Indexes: `(user_id, status)`, `(user_id, applied_on desc)`, GIN on `skills`.
 - Every page needs loading, empty and error states. Empty states should have a clear call to action.
 - Responsive down to 360px width. Keyboard-accessible forms and dialogs.
 - Small, focused components; files under ~250 lines where practical.
-- Playwright tests sign up fresh users with unique emails `e2e+<timestamp>@example.com` so runs never collide (requires email confirmation OFF in dev — see "Before production launch").
+- Playwright tests sign up fresh users with unique Gmail plus-addresses built from `E2E_EMAIL_BASE` (in `.env.local`): `name+e2e-<timestamp>@gmail.com`, so runs never collide. (`example.com` is rejected by Supabase Auth — its domain can't receive mail.) Requires email confirmation OFF in dev — see "Before production launch".
 - Commit after each completed step with a clear message (e.g. `feat(resumes): upload and signed-url preview`).
 - Commit messages and PR descriptions must not include Co-Authored-By trailers or any Claude / AI attribution lines. Author is the user only. (Enforced via `attribution` in `.claude/settings.json`.)
 
@@ -222,7 +224,7 @@ Update checkboxes as work completes.
 
 ### Phase 1 — MVP
 - [x] Project scaffold (Next.js, Tailwind, shadcn/ui, ESLint, Vitest, Playwright), `.env.example`
-- [ ] Supabase clients + auth (email/password signup, login, logout, callback, protected routes)
+- [x] Supabase clients + auth (email/password signup, login, logout, callback, protected routes)
 - [ ] Migration: enums, `profiles`, `resumes`, `applications`, `status_history`, triggers, indexes, RLS, storage bucket + policies
 - [ ] App shell: sidebar/topbar nav, mobile nav, user menu
 - [ ] Applications: create/edit form (grouped sections), delete with confirm, archive
