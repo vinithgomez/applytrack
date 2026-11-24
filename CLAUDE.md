@@ -212,6 +212,7 @@ Indexes: `(user_id, status)`, `(user_id, applied_on desc)`, GIN on `skills`.
 - Small, focused components; files under ~250 lines where practical.
 - Playwright tests sign up fresh users with unique emails `e2e+<timestamp>@example.com` so runs never collide (requires email confirmation OFF in dev — see "Before production launch").
 - Commit after each completed step with a clear message (e.g. `feat(resumes): upload and signed-url preview`).
+- Commit messages and PR descriptions must not include Co-Authored-By trailers or any Claude / AI attribution lines. Author is the user only. (Enforced via `attribution` in `.claude/settings.json`.)
 
 ---
 
