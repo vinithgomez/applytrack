@@ -141,6 +141,8 @@ Display labels: `oa` → "OA / Online Test", `intern_ppo` → "Intern + PPO", et
 `label text not null` (e.g. "SDE v3", "ML-focused"), `file_path text not null` (Storage path), `file_name`, `file_size int`, `is_default bool default false`, `notes text`.
 - Storage bucket **`resumes`** — private. Object path: `{user_id}/{resume_id}.pdf`. PDF only, max 5 MB.
 - Previews/downloads via short-lived **signed URLs** only.
+- Upload flow: Server Action `prepareResumeUpload` validates name/size/type and returns a one-time signed upload URL → the browser uploads straight to Storage (no file bytes pass through Server Actions) → `createResume` checks the object exists and inserts the row. The client also checks the `%PDF-` signature.
+- `/resumes/[id]/file` (route handler) redirects to a 60-second signed URL; `?download=1` downloads instead of previewing.
 - Only one `is_default = true` per user (partial unique index + trigger that clears the previous default).
 
 ### `applications` (Phase 1)
@@ -235,7 +237,7 @@ Update checkboxes as work completes.
 - [x] Applications table: sort, search (company/role), filters (status, job type, work mode, source), column visibility
 - [x] Application detail page: all fields, links, linked resume, status history timeline, quick status change
 - [x] Kanban board: one column per status, drag to change status (optimistic)
-- [ ] Resume library: upload PDF, label, set default, preview (signed URL), delete (warn if linked to applications)
+- [x] Resume library: upload PDF, label, set default, preview (signed URL), delete (warn if linked to applications)
 - [ ] Dashboard: count per status, recent applications, upcoming deadlines/follow-ups
 - [ ] Landing page (public) with sign-up CTA
 - [ ] Tests: zod schemas + formatters (Vitest); signup → add application → move on board (Playwright)

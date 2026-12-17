@@ -9,12 +9,6 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  experimental: {
-    serverActions: {
-      // resume PDFs are uploaded via Server Actions (max 5 MB + form overhead)
-      bodySizeLimit: "6mb",
-    },
-  },
 };
 
 export default nextConfig;
