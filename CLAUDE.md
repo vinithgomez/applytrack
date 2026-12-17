@@ -101,7 +101,7 @@ src/
       applications/[id]/        # detail + edit + status history
       board/                    # Kanban view
       resumes/                  # resume library
-    resumes/[id]/file/        # route handler → short-lived signed URL (preview / ?download=1)
+      resumes/[id]/file/        # route handler → short-lived signed URL (preview / ?download=1)
       settings/                 # profile, account
   components/
     ui/                         # shadcn components (generated — don't hand-edit heavily)
