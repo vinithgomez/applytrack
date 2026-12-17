@@ -234,7 +234,7 @@ Update checkboxes as work completes.
 - [x] Applications: create/edit form (grouped sections), delete with confirm, archive
 - [x] Applications table: sort, search (company/role), filters (status, job type, work mode, source), column visibility
 - [x] Application detail page: all fields, links, linked resume, status history timeline, quick status change
-- [ ] Kanban board: one column per status, drag to change status (optimistic)
+- [x] Kanban board: one column per status, drag to change status (optimistic)
 - [ ] Resume library: upload PDF, label, set default, preview (signed URL), delete (warn if linked to applications)
 - [ ] Dashboard: count per status, recent applications, upcoming deadlines/follow-ups
 - [ ] Landing page (public) with sign-up CTA
