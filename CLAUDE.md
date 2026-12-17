@@ -231,7 +231,7 @@ Update checkboxes as work completes.
 - [x] Supabase clients + auth (email/password signup, login, logout, callback, protected routes)
 - [x] Migration: enums, `profiles`, `resumes`, `applications`, `status_history`, triggers, indexes, RLS, storage bucket + policies
 - [x] App shell: sidebar/topbar nav, mobile nav, user menu
-- [ ] Applications: create/edit form (grouped sections), delete with confirm, archive
+- [x] Applications: create/edit form (grouped sections), delete with confirm, archive
 - [ ] Applications table: sort, search (company/role), filters (status, job type, work mode, source), column visibility
 - [ ] Application detail page: all fields, links, linked resume, status history timeline, quick status change
 - [ ] Kanban board: one column per status, drag to change status (optimistic)
