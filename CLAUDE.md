@@ -239,7 +239,7 @@ Update checkboxes as work completes.
 - [x] Kanban board: one column per status, drag to change status (optimistic)
 - [x] Resume library: upload PDF, label, set default, preview (signed URL), delete (warn if linked to applications)
 - [x] Dashboard: count per status, recent applications, upcoming deadlines/follow-ups
-- [ ] Landing page (public) with sign-up CTA
+- [x] Landing page (public) with sign-up CTA
 - [ ] Tests: zod schemas + formatters (Vitest); signup → add application → move on board (Playwright)
 
 ### Phase 2
