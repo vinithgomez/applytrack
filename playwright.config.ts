@@ -1,4 +1,8 @@
+import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
+
+// E2E_EMAIL_BASE (and Supabase keys for the dev server) live in .env.local.
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 const PORT = 3000;
 

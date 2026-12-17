@@ -101,19 +101,25 @@ src/
       applications/[id]/        # detail + edit + status history
       board/                    # Kanban view
       resumes/                  # resume library
+    resumes/[id]/file/        # route handler → short-lived signed URL (preview / ?download=1)
       settings/                 # profile, account
   components/
     ui/                         # shadcn components (generated — don't hand-edit heavily)
-    applications/  resumes/  board/  layout/
+    applications/ (+ table/)  board/  dashboard/  resumes/  landing/  layout/  settings/  auth/  brand/
   lib/
     supabase/ (client.ts, server.ts)
     validations/                # zod schemas (shared by forms + server actions)
     constants.ts                # enum values + display labels + colors
     format.ts                   # money/date/experience formatters
+    dashboard.ts                # pure dashboard helpers (counts, reminders, recent)
+    auth.ts                     # requireUser / getProfile (server-only)
   server/actions/               # Server Actions (all mutations)
+  server/queries/               # server-only read helpers
+  proxy.ts                      # session refresh + route protection (Next 16 proxy)
   types/database.ts             # generated Supabase types — do not edit by hand
 supabase/migrations/            # SQL migrations — never edit an applied migration; add a new one
-tests/  e2e/
+tests/                          # Vitest (vitest.config.mts): schemas, formatters, dashboard helpers
+e2e/                            # Playwright: signup → add application → move on board (loads .env.local)
 ```
 
 ---
@@ -240,7 +246,7 @@ Update checkboxes as work completes.
 - [x] Resume library: upload PDF, label, set default, preview (signed URL), delete (warn if linked to applications)
 - [x] Dashboard: count per status, recent applications, upcoming deadlines/follow-ups
 - [x] Landing page (public) with sign-up CTA
-- [ ] Tests: zod schemas + formatters (Vitest); signup → add application → move on board (Playwright)
+- [x] Tests: zod schemas + formatters (Vitest); signup → add application → move on board (Playwright)
 
 ### Phase 2
 - [ ] AI JD parser: paste JD → extract company, role, skills, experience, comp, work mode → prefill form
