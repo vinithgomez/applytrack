@@ -57,8 +57,10 @@ npm run typecheck    # next typegen && tsc --noEmit (typegen creates the global 
 npm run test         # Vitest (tests/**/*.test.ts)
 npm run test:e2e     # Playwright (e2e/), starts the dev server automatically
 
-npx supabase db push                                   # apply migrations to linked project
-npx supabase gen types typescript --linked > src/types/database.ts   # regenerate DB types
+# Supabase CLI v3 targets a LOCAL database by default: always pass --remote for the linked project
+npx supabase db push --remote --dry-run                # preview pending migrations
+npx supabase db push --remote                          # apply migrations to linked project
+npx supabase gen types typescript --remote --schema public > src/types/database.ts   # regenerate DB types (run in Git Bash to keep plain UTF-8)
 ```
 
 Before marking any task complete: `npm run lint && npm run typecheck && npm run build` must pass.
@@ -133,13 +135,13 @@ All tables: `id uuid primary key default gen_random_uuid()`, `user_id uuid not n
 Display labels: `oa` → "OA / Online Test", `intern_ppo` → "Intern + PPO", etc.
 
 ### `profiles` (Phase 1)
-`id` = `auth.users.id` (PK, no separate user_id), `full_name`, `college`, `graduation_year int`, `created_at`. Auto-created by trigger on signup.
+`id` = `auth.users.id` (PK, no separate user_id), `full_name`, `college`, `graduation_year int`, `created_at`, `updated_at`. Auto-created by trigger on signup.
 
 ### `resumes` (Phase 1)
 `label text not null` (e.g. "SDE v3", "ML-focused"), `file_path text not null` (Storage path), `file_name`, `file_size int`, `is_default bool default false`, `notes text`.
 - Storage bucket **`resumes`** — private. Object path: `{user_id}/{resume_id}.pdf`. PDF only, max 5 MB.
 - Previews/downloads via short-lived **signed URLs** only.
-- Only one `is_default = true` per user.
+- Only one `is_default = true` per user (partial unique index + trigger that clears the previous default).
 
 ### `applications` (Phase 1)
 | Column | Type | Notes |
@@ -174,6 +176,8 @@ Display labels: `oa` → "OA / Online Test", `intern_ppo` → "Intern + PPO", et
 | jd_text | text | raw job description (used by Phase 2 AI parser) |
 | status_updated_at | timestamptz | |
 | archived | bool default false | |
+
+DB behaviour: `user_id` defaults to `auth.uid()`; triggers default `applied_on` to today (IST) when status ≠ `saved` and stamp `status_updated_at`; check constraints enforce http(s) URLs, min ≤ max and CGPA 0–10; RLS only allows linking your own resume.
 
 Indexes: `(user_id, status)`, `(user_id, applied_on desc)`, GIN on `skills`.
 
@@ -225,7 +229,7 @@ Update checkboxes as work completes.
 ### Phase 1 — MVP
 - [x] Project scaffold (Next.js, Tailwind, shadcn/ui, ESLint, Vitest, Playwright), `.env.example`
 - [x] Supabase clients + auth (email/password signup, login, logout, callback, protected routes)
-- [ ] Migration: enums, `profiles`, `resumes`, `applications`, `status_history`, triggers, indexes, RLS, storage bucket + policies
+- [x] Migration: enums, `profiles`, `resumes`, `applications`, `status_history`, triggers, indexes, RLS, storage bucket + policies
 - [ ] App shell: sidebar/topbar nav, mobile nav, user menu
 - [ ] Applications: create/edit form (grouped sections), delete with confirm, archive
 - [ ] Applications table: sort, search (company/role), filters (status, job type, work mode, source), column visibility
