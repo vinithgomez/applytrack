@@ -6,6 +6,10 @@ Students apply to dozens of roles across LinkedIn, Naukri, Internshala, company 
 
 It's built India-first (CTC in LPA, monthly stipends, Intern + PPO, CGPA cutoffs, backlogs, bonds), mobile-friendly, and private by default. Every row is locked to its owner with Postgres Row Level Security.
 
+## Live demo
+
+_Coming soon._ <!-- Replace with the deployed URL -->
+
 ## Features
 
 - **Accounts**: email/password sign-up and login, protected routes, profile settings, light/dark theme.
@@ -26,11 +30,19 @@ It's built India-first (CTC in LPA, monthly stipends, Intern + PPO, CGPA cutoffs
 
 ## Screenshots
 
-> _Add screenshots here._
->
-> | Dashboard | Applications | Board | Resumes |
-> |---|---|---|---|
-> | `docs/screenshots/dashboard.png` | `docs/screenshots/applications.png` | `docs/screenshots/board.png` | `docs/screenshots/resumes.png` |
+_Coming soon, after the first deployment._
+
+<!--
+Save the images in docs/screenshots/, then replace the line above with this table:
+
+| Dashboard | Applications |
+|---|---|
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Applications table](docs/screenshots/applications.png) |
+
+| Board | Resumes |
+|---|---|
+| ![Kanban board](docs/screenshots/board.png) | ![Resume library](docs/screenshots/resumes.png) |
+-->
 
 ## Tech stack
 
