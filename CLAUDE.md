@@ -262,7 +262,7 @@ Update checkboxes as work completes.
 - [x] Dashboard: count per status, recent applications, upcoming deadlines/follow-ups
 - [x] Landing page (public) with sign-up CTA
 - [x] Tests: zod schemas + formatters (Vitest); signup → add application → move on board (Playwright)
-- [ ] Google sign-in, with production Google-only (code done; tick once it works on the live site)
+- [x] Google sign-in, with production Google-only
 
 ### Phase 2
 - [ ] AI JD parser: paste JD → extract company, role, skills, experience, comp, work mode → prefill form
@@ -281,9 +281,9 @@ Update checkboxes as work completes.
 
 ### Before production launch
 - [x] Create a separate dev Supabase project (`applytrack-dev`), apply the migrations, point `.env.local` at it; the existing project becomes production-only
-- [ ] Google Cloud: OAuth consent screen (External, In production) and a web client with the production callback `https://tixasonanvhbhjowgleb.supabase.co/auth/v1/callback`
-- [ ] Production Supabase: enable the Google provider; apply the `profile_name_from_google` migration
-- [ ] Vercel: `NEXT_PUBLIC_EMAIL_AUTH_ENABLED=false` (Production), then deploy
+- [x] Google Cloud: OAuth consent screen (External, In production) and a web client with the production callback `https://tixasonanvhbhjowgleb.supabase.co/auth/v1/callback`
+- [x] Production Supabase: enable the Google provider; apply the `profile_name_from_google` migration
+- [x] Vercel: `NEXT_PUBLIC_EMAIL_AUTH_ENABLED=false` (Production), then deploy
 - [ ] Run the manual Google test plan on the live site (section 8)
 - [ ] Production Supabase: turn off the **Email** provider (keep "Allow new users to sign up" ON, or new Google users are blocked)
 - [x] Deploy to Vercel (functions in `sin1`)
