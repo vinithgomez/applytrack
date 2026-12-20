@@ -285,7 +285,7 @@ Update checkboxes as work completes.
 - [x] Production Supabase: enable the Google provider; apply the `profile_name_from_google` migration
 - [x] Vercel: `NEXT_PUBLIC_EMAIL_AUTH_ENABLED=false` (Production), then deploy
 - [ ] Run the manual Google test plan on the live site (section 8)
-- [ ] Production Supabase: turn off the **Email** provider (keep "Allow new users to sign up" ON, or new Google users are blocked)
+- [x] Production Supabase: turn off the **Email** provider (keep "Allow new users to sign up" ON, or new Google users are blocked)
 - [x] Deploy to Vercel (functions in `sin1`)
 - [x] Set the production Site URL (`https://applytrack-pearl.vercel.app`) and redirect URLs (`https://applytrack-pearl.vercel.app/**`, keep `http://localhost:3000/**`) in Supabase Auth
 - [ ] Review and delete old email/password accounts in production (test users, unconfirmed addresses)
