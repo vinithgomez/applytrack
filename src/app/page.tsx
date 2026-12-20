@@ -10,6 +10,8 @@ export const metadata: Metadata = {
   title: { absolute: "ApplyTrack — track every job & internship application" },
   description:
     "One place for every job and internship you apply to: LinkedIn, Naukri, Internshala, career sites and campus drives. Free for students.",
+  // Proves site ownership to Google Search Console. Removing it un-verifies the site.
+  verification: { google: "q-tibyhtrPENKnHJxJMDiWh6BT4oBDOu7lt3gfU1Tok" },
 };
 
 const FEATURES = [
