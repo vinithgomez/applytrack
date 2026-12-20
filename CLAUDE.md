@@ -94,6 +94,7 @@ E2E_EMAIL_BASE=
 src/
   app/
     page.tsx                    # public landing page
+    privacy/                    # public privacy policy (required by Google OAuth); update it when the data we store or our providers change
     (auth)/login, signup        # auth pages
     auth/callback               # Supabase auth callback route
     (app)/                      # protected area (requires login)

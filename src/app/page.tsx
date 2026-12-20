@@ -142,6 +142,9 @@ export default async function Home() {
       <footer className="border-t">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-6 text-sm text-muted-foreground sm:flex-row md:px-8">
           <span>© {new Date().getFullYear()} ApplyTrack</span>
+          <Link href="/privacy" className="underline-offset-4 hover:text-foreground hover:underline">
+            Privacy policy
+          </Link>
           <span>Built for students, by students.</span>
         </div>
       </footer>
