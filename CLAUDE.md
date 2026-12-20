@@ -60,6 +60,9 @@ npm run typecheck    # next typegen && tsc --noEmit (typegen creates the global 
 npm run test         # Vitest (tests/**/*.test.ts)
 npm run test:e2e     # Playwright (e2e/), starts the dev server automatically
 
+# Two Supabase projects: applytrack-dev (pihksreksougptemdmwk; .env.local, Playwright, CLI link) and
+# applytrack (tixasonanvhbhjowgleb; production, used by Vercel). Keep the CLI linked to dev. For production:
+#   npx supabase link --project-ref tixasonanvhbhjowgleb  → dry run → push (ask the user first) → link back to dev
 # Supabase CLI v3 targets a LOCAL database by default: always pass --remote for the linked project
 npx supabase db push --remote --dry-run                # preview pending migrations
 npx supabase db push --remote                          # apply migrations to linked project
@@ -277,7 +280,7 @@ Update checkboxes as work completes.
 - [ ] CSV import/export
 
 ### Before production launch
-- [ ] Create a separate dev Supabase project (`applytrack-dev`), apply the migrations, point `.env.local` at it; the existing project becomes production-only
+- [x] Create a separate dev Supabase project (`applytrack-dev`), apply the migrations, point `.env.local` at it; the existing project becomes production-only
 - [ ] Google Cloud: OAuth consent screen (External, In production) and a web client with the production callback `https://tixasonanvhbhjowgleb.supabase.co/auth/v1/callback`
 - [ ] Production Supabase: enable the Google provider; apply the `profile_name_from_google` migration
 - [ ] Vercel: `NEXT_PUBLIC_EMAIL_AUTH_ENABLED=false` (Production), then deploy
