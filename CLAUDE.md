@@ -43,6 +43,7 @@ Follow the **current official Supabase SSR guide for Next.js** for client setup 
 - Next.js 16.4 (React 19.3, Tailwind v4 via `@tailwindcss/turbopack`). Next 16 uses **`src/proxy.ts`** (Middleware was renamed Proxy).
 - Version-matched Next.js docs live in `node_modules/next/dist/docs/` — check them before using unfamiliar APIs (see `AGENTS.md`).
 - **Cache Components (`cacheComponents`) is intentionally OFF.** Every app page is per-user and reads the Supabase session cookie, so classic dynamic rendering is simpler and avoids Suspense-boundary build errors.
+- **Vercel functions run in Singapore (`sin1`)**, set in `vercel.json`, to sit next to the Supabase database (`ap-southeast-1`). If the database moves, change both.
 - shadcn/ui: style `radix-nova`, Radix primitives, neutral base color, `next-themes` for light/dark.
 
 ---
