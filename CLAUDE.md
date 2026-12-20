@@ -44,6 +44,7 @@ Follow the **current official Supabase SSR guide for Next.js** for client setup 
 - Next.js 16.4 (React 19.3, Tailwind v4 via `@tailwindcss/turbopack`). Next 16 uses **`src/proxy.ts`** (Middleware was renamed Proxy).
 - Version-matched Next.js docs live in `node_modules/next/dist/docs/` — check them before using unfamiliar APIs (see `AGENTS.md`).
 - **Cache Components (`cacheComponents`) is intentionally OFF.** Every app page is per-user and reads the Supabase session cookie, so classic dynamic rendering is simpler and avoids Suspense-boundary build errors.
+- **Auth:** "Continue with Google" (Supabase OAuth, PKCE) is always shown. The `signInWithGoogle` Server Action starts it and `/auth/callback` finishes it, with `safeNextPath` checking the return path. Email/password exists behind `NEXT_PUBLIC_EMAIL_AUTH_ENABLED` (`lib/auth-config.ts`): `true` locally, `false` in production (Google-only). The flag hides the forms and blocks the `signIn`/`signUp` actions; the real lock is turning off the Email provider in the production Supabase project.
 - **Vercel functions run in Singapore (`sin1`)**, set in `vercel.json`, to sit next to the Supabase database (`ap-southeast-1`). If the database moves, change both.
 - shadcn/ui: style `radix-nova`, Radix primitives, neutral base color, `next-themes` for light/dark.
 
@@ -76,6 +77,8 @@ Before marking any task complete: `npm run lint && npm run typecheck && npm run 
 ```
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
+# Email/password forms: "true" in local/dev, "false" in production. Anything but "true" = Google-only
+NEXT_PUBLIC_EMAIL_AUTH_ENABLED=true
 # Phase 2
 AI_API_KEY=
 # Playwright test users (dev only)
@@ -83,6 +86,8 @@ E2E_EMAIL_BASE=
 ```
 
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY` holds the new **publishable key** (`sb_publishable_…`); the legacy anon key also works.
+- `NEXT_PUBLIC_*` values are inlined at build time: changing one in Vercel needs a redeploy.
+- The Google client ID and secret live only in the Supabase dashboard, never in this repo, `.env.local` or Vercel.
 - Never invent or hard-code keys. If a value is missing, stop and ask the user.
 - The Supabase **service-role key must never** be used in client code or committed.
 
@@ -115,6 +120,8 @@ src/
     constants.ts                # enum values + display labels + colors
     format.ts                   # money/date/experience formatters
     dashboard.ts                # pure dashboard helpers (counts, reminders, recent)
+    auth-config.ts              # email-auth flag, login error codes, callback URL
+    safe-redirect.ts            # safeNextPath: same-site redirect targets only
     auth.ts                     # requireUser / getProfile (server-only)
   server/actions/               # Server Actions (all mutations)
   server/queries/               # server-only read helpers
@@ -122,7 +129,7 @@ src/
   types/database.ts             # generated Supabase types — do not edit by hand
 supabase/migrations/            # SQL migrations — never edit an applied migration; add a new one
 tests/                          # Vitest (vitest.config.mts): schemas, formatters, dashboard helpers
-e2e/                            # Playwright: signup → add application → move on board (loads .env.local)
+e2e/                            # Playwright: signup → add application → move on board; Google button/callback (loads .env.local)
 ```
 
 ---
@@ -144,7 +151,7 @@ All tables: `id uuid primary key default gen_random_uuid()`, `user_id uuid not n
 Display labels: `oa` → "OA / Online Test", `intern_ppo` → "Intern + PPO", etc.
 
 ### `profiles` (Phase 1)
-`id` = `auth.users.id` (PK, no separate user_id), `full_name`, `college`, `graduation_year int`, `created_at`, `updated_at`. Auto-created by trigger on signup.
+`id` = `auth.users.id` (PK, no separate user_id), `full_name`, `college`, `graduation_year int`, `created_at`, `updated_at`. Auto-created by trigger on signup; `full_name` comes from the sign-up form or the Google account (`full_name`, then `name`, max 100 chars).
 
 ### `resumes` (Phase 1)
 `label text not null` (e.g. "SDE v3", "ML-focused"), `file_path text not null` (Storage path), `file_name`, `file_size int`, `is_default bool default false`, `notes text`.
@@ -208,7 +215,8 @@ Indexes: `(user_id, status)`, `(user_id, applied_on desc)`, GIN on `skills`.
 3. Server Actions never accept `user_id` from the client — derive it from the session.
 4. Validate every mutation input with the shared zod schema on the server.
 5. All links rendered with `target="_blank" rel="noopener noreferrer"`; only allow `http(s)` URLs.
-6. AI calls (Phase 2) happen server-side only; never expose API keys.
+6. In production only Google sign-in is enabled; the Email provider stays off in Supabase (see the launch checklist).
+7. AI calls (Phase 2) happen server-side only; never expose API keys.
 
 ---
 
@@ -227,7 +235,8 @@ Indexes: `(user_id, status)`, `(user_id, applied_on desc)`, GIN on `skills`.
 - Every page needs loading, empty and error states. Empty states should have a clear call to action.
 - Responsive down to 360px width. Keyboard-accessible forms and dialogs.
 - Small, focused components; files under ~250 lines where practical.
-- Playwright tests sign up fresh users with unique Gmail plus-addresses built from `E2E_EMAIL_BASE` (in `.env.local`): `name+e2e-<timestamp>@gmail.com`, so runs never collide. (`example.com` is rejected by Supabase Auth — its domain can't receive mail.) Requires email confirmation OFF in dev — see "Before production launch".
+- Playwright tests sign up fresh users with unique Gmail plus-addresses built from `E2E_EMAIL_BASE` (in `.env.local`): `name+e2e-<timestamp>@gmail.com`, so runs never collide. (`example.com` is rejected by Supabase Auth — its domain can't receive mail.) Requires the Email provider ON and email confirmation OFF, so run it against the dev Supabase project, never production.
+- **Testing Google sign-in:** Google blocks automated sign-ins. `e2e/google-auth.spec.ts` covers the button, the callback URL, unsafe `next` values and the cancel message. Test by hand after any auth change: (1) new Google user lands on the dashboard with the right name; (2) log out and back in, same data; (3) open `/board` logged out, sign in, land on `/board`; (4) cancel at Google, see the message; (5) repeat 1 on a phone; (6) use a Google account that is not the project owner's; (7) in production, no email forms are shown.
 - Commit after each completed step with a clear message (e.g. `feat(resumes): upload and signed-url preview`).
 - Commit messages and PR descriptions must not include Co-Authored-By trailers or any Claude / AI attribution lines. Author is the user only. (Enforced via `attribution` in `.claude/settings.json`.)
 
@@ -250,6 +259,7 @@ Update checkboxes as work completes.
 - [x] Dashboard: count per status, recent applications, upcoming deadlines/follow-ups
 - [x] Landing page (public) with sign-up CTA
 - [x] Tests: zod schemas + formatters (Vitest); signup → add application → move on board (Playwright)
+- [ ] Google sign-in, with production Google-only (code done; tick once it works on the live site)
 
 ### Phase 2
 - [ ] AI JD parser: paste JD → extract company, role, skills, experience, comp, work mode → prefill form
@@ -267,11 +277,19 @@ Update checkboxes as work completes.
 - [ ] CSV import/export
 
 ### Before production launch
-- [ ] Turn email confirmation back ON in Supabase Auth
+- [ ] Create a separate dev Supabase project (`applytrack-dev`), apply the migrations, point `.env.local` at it; the existing project becomes production-only
+- [ ] Google Cloud: OAuth consent screen (External, In production) and a web client with the production callback `https://tixasonanvhbhjowgleb.supabase.co/auth/v1/callback`
+- [ ] Production Supabase: enable the Google provider; apply the `profile_name_from_google` migration
+- [ ] Vercel: `NEXT_PUBLIC_EMAIL_AUTH_ENABLED=false` (Production), then deploy
+- [ ] Run the manual Google test plan on the live site (section 8)
+- [ ] Production Supabase: turn off the **Email** provider (keep "Allow new users to sign up" ON, or new Google users are blocked)
 - [x] Deploy to Vercel (functions in `sin1`)
 - [x] Set the production Site URL (`https://applytrack-pearl.vercel.app`) and redirect URLs (`https://applytrack-pearl.vercel.app/**`, keep `http://localhost:3000/**`) in Supabase Auth
-- [ ] Delete test users created by Playwright
+- [ ] Review and delete old email/password accounts in production (test users, unconfirmed addresses)
+
+**Optional** (only if email/password is ever re-enabled in production):
 - [ ] Set up custom SMTP for auth emails (Supabase's built-in email has low rate limits)
+- [ ] Turn email confirmation back ON in Supabase Auth
 
 ---
 

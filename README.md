@@ -12,7 +12,7 @@ It's built India-first (CTC in LPA, monthly stipends, Intern + PPO, CGPA cutoffs
 
 ## Features
 
-- **Accounts**: email/password sign-up and login, protected routes, profile settings, light/dark theme.
+- **Accounts**: Google sign-in (email/password is available behind an env flag), protected routes, profile settings, light/dark theme.
 - **Applications**
   - Fast create/edit form with grouped, collapsible sections: essentials, details, pay & experience, skills & resume, portal & referral, campus drive, notes & JD.
   - CTC is entered in LPA and stipends in ₹/month; both are stored in rupees.
@@ -80,6 +80,7 @@ Copy `.env.example` to `.env.local` and fill in your project's values from the S
 ```bash
 NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_...   # publishable key (the legacy anon key also works)
+NEXT_PUBLIC_EMAIL_AUTH_ENABLED=true                # email/password forms; leave false for Google-only
 E2E_EMAIL_BASE=yourname@gmail.com                  # only for Playwright tests
 ```
 
@@ -95,7 +96,9 @@ npx supabase db push --remote
 
 This creates the enums, tables, triggers, RLS policies and the private `resumes` storage bucket.
 
-For local development and the Playwright tests, turn **off** "Confirm email" in **Authentication → Sign In / Providers → Email**. Turn it back on before launch.
+For local development and the Playwright tests, turn **off** "Confirm email" in **Authentication → Sign In / Providers → Email**. If you use email/password in production, set up SMTP and keep it on there.
+
+For Google sign-in, create a Google OAuth web client with the redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`, then enter its client ID and secret in **Authentication → Sign In / Providers → Google**. Add `http://localhost:3000/**` to the Supabase redirect URLs.
 
 ### 4. Run
 
