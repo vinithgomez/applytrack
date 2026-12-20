@@ -20,6 +20,8 @@ export default defineConfig({
   webServer: {
     command: "npm run dev",
     url: `http://localhost:${PORT}`,
+    // The core flow signs up with email/password.
+    env: { NEXT_PUBLIC_EMAIL_AUTH_ENABLED: "true" },
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

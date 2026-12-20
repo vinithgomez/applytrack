@@ -3,8 +3,12 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
+import { callbackUrl, EMAIL_AUTH_ENABLED } from "@/lib/auth-config";
+import { safeNextPath } from "@/lib/safe-redirect";
 import { createClient } from "@/lib/supabase/server";
 import { loginSchema, signupSchema } from "@/lib/validations/auth";
+
+const EMAIL_AUTH_OFF = "Email sign-in is turned off. Please continue with Google.";
 
 async function siteOrigin() {
   const h = await headers();
@@ -13,7 +17,29 @@ async function siteOrigin() {
   return host ? `${proto}://${host}` : "http://localhost:3000";
 }
 
+/** Form action: sends the browser to Google, which returns through /auth/callback. */
+export async function signInWithGoogle(formData: FormData): Promise<never> {
+  const rawNext = formData.get("next");
+  const next = safeNextPath(typeof rawNext === "string" ? rawNext : null);
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: callbackUrl(await siteOrigin(), next),
+      // Always show the account chooser: shared college computers are common.
+      queryParams: { prompt: "select_account" },
+    },
+  });
+  if (error || !data.url) {
+    console.error("signInWithGoogle", error);
+    redirect(`/login?${new URLSearchParams({ error: "signin_failed", next })}`);
+  }
+  redirect(data.url);
+}
+
 export async function signIn(input: unknown): Promise<ActionResult> {
+  if (!EMAIL_AUTH_ENABLED) return fail(EMAIL_AUTH_OFF);
   const parsed = loginSchema.safeParse(input);
   if (!parsed.success) return fail("Please check your email and password.");
 
@@ -27,6 +53,7 @@ export async function signIn(input: unknown): Promise<ActionResult> {
 }
 
 export async function signUp(input: unknown): Promise<ActionResult<{ needsConfirmation: boolean }>> {
+  if (!EMAIL_AUTH_ENABLED) return fail(EMAIL_AUTH_OFF);
   const parsed = signupSchema.safeParse(input);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Invalid sign-up details.");
 
@@ -37,7 +64,7 @@ export async function signUp(input: unknown): Promise<ActionResult<{ needsConfir
     password,
     options: {
       data: { full_name: fullName },
-      emailRedirectTo: `${await siteOrigin()}/auth/callback?next=/dashboard`,
+      emailRedirectTo: callbackUrl(await siteOrigin(), "/dashboard"),
     },
   });
 

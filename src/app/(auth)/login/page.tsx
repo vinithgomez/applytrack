@@ -1,19 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { GoogleButton } from "@/components/auth/google-button";
 import { LoginForm } from "@/components/auth/login-form";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { FieldSeparator } from "@/components/ui/field";
+import { EMAIL_AUTH_ENABLED, loginErrorMessage } from "@/lib/auth-config";
 import { safeNextPath } from "@/lib/safe-redirect";
 
 export const metadata: Metadata = { title: "Log in" };
 
-const ERRORS: Record<string, string> = {
-  link_invalid: "That sign-in link is invalid or has expired. Please log in again.",
-};
-
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const params = await searchParams;
   const next = safeNextPath(typeof params.next === "string" ? params.next : null);
-  const error = typeof params.error === "string" ? ERRORS[params.error] : undefined;
+  const error = loginErrorMessage(params.error);
 
   return (
     <Card>
@@ -27,7 +26,13 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             {error}
           </p>
         )}
-        <LoginForm next={next} />
+        <GoogleButton next={next} />
+        {EMAIL_AUTH_ENABLED && (
+          <>
+            <FieldSeparator className="my-0 *:data-[slot=field-separator-content]:bg-card">or</FieldSeparator>
+            <LoginForm next={next} />
+          </>
+        )}
       </CardContent>
       <CardFooter className="justify-center text-sm text-muted-foreground">
         New here?&nbsp;

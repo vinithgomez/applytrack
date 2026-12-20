@@ -132,7 +132,7 @@ export default async function Home() {
 
         <section className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-4 py-16 text-center md:px-8">
           <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">Add your first application in 30 seconds</h2>
-          <p className="max-w-md text-muted-foreground">Sign up with your email. No credit card, no spam.</p>
+          <p className="max-w-md text-muted-foreground">Free for students. No credit card, no spam.</p>
           <Button asChild size="lg">
             <Link href={signedIn ? "/applications/new" : "/signup"}>
               {signedIn ? "Add an application" : "Create free account"} <ArrowRight />
