@@ -268,7 +268,7 @@ Update checkboxes as work completes.
 ### Before production launch
 - [ ] Turn email confirmation back ON in Supabase Auth
 - [x] Deploy to Vercel (functions in `sin1`)
-- [ ] Set the production Site URL (`https://applytrack-pearl.vercel.app`) and redirect URLs (`https://applytrack-pearl.vercel.app/**`, keep `http://localhost:3000/**`) in Supabase Auth
+- [x] Set the production Site URL (`https://applytrack-pearl.vercel.app`) and redirect URLs (`https://applytrack-pearl.vercel.app/**`, keep `http://localhost:3000/**`) in Supabase Auth
 - [ ] Delete test users created by Playwright
 - [ ] Set up custom SMTP for auth emails (Supabase's built-in email has low rate limits)
 
