@@ -2,6 +2,7 @@
 
 > Working name: **ApplyTrack** (rename anytime).
 > A job & internship application tracker built as a real multi-user product for students.
+> **Production:** <https://applytrack-pearl.vercel.app> (Vercel; pushes to `main` deploy automatically).
 > This file is the single source of truth for the project. **Keep it updated** (see "Maintaining this file").
 
 ---
@@ -266,7 +267,8 @@ Update checkboxes as work completes.
 
 ### Before production launch
 - [ ] Turn email confirmation back ON in Supabase Auth
-- [ ] Set the production Site URL and redirect URLs in Supabase Auth
+- [x] Deploy to Vercel (functions in `sin1`)
+- [ ] Set the production Site URL (`https://applytrack-pearl.vercel.app`) and redirect URLs (`https://applytrack-pearl.vercel.app/**`, keep `http://localhost:3000/**`) in Supabase Auth
 - [ ] Delete test users created by Playwright
 - [ ] Set up custom SMTP for auth emails (Supabase's built-in email has low rate limits)
 

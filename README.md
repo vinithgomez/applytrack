@@ -8,7 +8,7 @@ It's built India-first (CTC in LPA, monthly stipends, Intern + PPO, CGPA cutoffs
 
 ## Live demo
 
-_Coming soon._ <!-- Replace with the deployed URL -->
+**<https://applytrack-pearl.vercel.app>**
 
 ## Features
 
